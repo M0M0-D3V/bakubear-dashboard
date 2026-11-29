@@ -50,6 +50,10 @@ app.get("/api/events", async (req, res) => {
     res.status(500).json({ error: "Could not load events" });
   }
   });
+if (process.env.NODE_ENV !== "test") {
   app.listen(PORT, () => {
     console.log(`Bakubear dashboard on http://localhost:${PORT}`);
-});
+  });
+}
+
+export { app };
