@@ -1,5 +1,5 @@
 import express from "express";
-import { readFileSync } from "node:fs";
+import { appendFileSync, readFileSync } from "node:fs";
 import type { BakubearEvent, FeedItem } from "./types.js";
 
 const raw = readFileSync("data/events.jsonl", "utf-8");
@@ -33,10 +33,14 @@ async function fetchMessages(): Promise<FeedItem[]> {
 
 async function getTimeline(): Promise<BakubearEvent[]> {
   const items = await fetchMessages();
-  const liveEvents = items.map((item, i) => toEvent(item, events.length + i + 1));
-  const allEvents = [...events, ...liveEvents];
-  allEvents.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
-  return allEvents;
+  const seen = new Set(events.map((e) => e.timestamp));
+  const fresh = items.filter((item) => !seen.has(item.created_at));
+  fresh.forEach((item) => {
+    const ev = toEvent(item, events.length + 1);
+    appendFileSync("data/events.jsonl", JSON.stringify(ev) + "\n");
+    events.push(ev);
+  });
+  return [...events].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 }
 
 const app = express();
