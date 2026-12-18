@@ -8,3 +8,10 @@ export interface BakubearEvent {
 }
 
 export interface FeedItem { id: string; value: string; created_at: string; }
+
+export type BearMode = "muted" | "whisper" | "normal";
+
+export interface ControlState {
+  mode: BearMode;
+  volume: number;
+}

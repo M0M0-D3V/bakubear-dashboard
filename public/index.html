@@ -11,6 +11,18 @@
 <body>
   <h1>Bakubear Dashboard</h1>
   <p id="stats"></p>
+  <div id="status-bar">
+    <p id="bear-status">Loading status...</p>
+    <div>
+      <button onclick="setControl({ mode: 'muted' })">Muted</button>
+      <button onclick="setControl({ mode: 'whisper', volume: 25 })">Whisper (Work)</button>
+      <button onclick="setControl({ mode: 'normal', volume: 75 })">Normal</button>
+      <label>
+        Volume: <input id="volume-slider" type="range" min="0" max="100" value="25">
+        <span id="volume-value">25%</span>
+      </label>
+    </div>
+  </div>
   <ul id="timeline"></ul>
   <script src="app.js"></script>
 </body>

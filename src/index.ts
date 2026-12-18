@@ -1,6 +1,6 @@
 import express from "express";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
-import type { BakubearEvent, FeedItem } from "./types.js";
+import type { BakubearEvent, BearMode, ControlState, FeedItem } from "./types.js";
 
 const eventsFile = "data/events.jsonl";
 const raw = existsSync(eventsFile) ? readFileSync(eventsFile, "utf-8") : "";
@@ -46,6 +46,10 @@ async function getTimeline(): Promise<BakubearEvent[]> {
 
 const app = express();
 app.use(express.static("public"));
+app.use(express.json());
+
+const VALID_MODES: BearMode[] = ["muted", "whisper", "normal"];
+const controlState: ControlState = { mode: "whisper", volume: 25 };
 const PORT = 3000;
 app.get("/api/events", async (req, res) => {
   try {
@@ -55,6 +59,30 @@ app.get("/api/events", async (req, res) => {
     res.status(500).json({ error: "Could not load events" });
   }
   });
+app.get("/api/status", (_req, res) => {
+  const newest = [...events].sort((a, b) =>
+    b.timestamp.localeCompare(a.timestamp),
+  )[0];
+  res.json({
+    ...controlState,
+    lastSeen: newest?.timestamp ?? null,
+  });
+});
+
+app.post("/api/control", (req, res) => {
+  const { mode, volume } = req.body ?? {};
+  if (mode !== undefined && !VALID_MODES.includes(mode)) {
+    return res.status(400).json({ error: "Invalid mode" });
+  }
+  if (volume !== undefined && (typeof volume !== "number" || volume < 0 || volume > 100)) {
+    return res.status(400).json({ error: "Volume must be 0–100" });
+  }
+  if (mode !== undefined) controlState.mode = mode;
+  if (volume !== undefined) controlState.volume = volume;
+  if (controlState.mode === "muted") controlState.volume = 0;
+  res.json(controlState);
+});
+
 if (process.env.NODE_ENV !== "test") {
   app.listen(PORT, () => {
     console.log(`Bakubear dashboard on http://localhost:${PORT}`);

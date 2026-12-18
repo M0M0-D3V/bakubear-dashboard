@@ -18,5 +18,31 @@ async function loadEvents() {
     `Squeeze Events: ${squeezeCount} -- Last Message: ${lastMessage}`;
 }
 
+async function loadStatus() {
+  const res = await fetch("/api/status");
+  const data = await res.json();
+  const seen = data.lastSeen
+    ? new Date(data.lastSeen).toLocaleString()
+    : "Never";
+  document.getElementById("bear-status").textContent =
+    `Mode: ${data.mode.toUpperCase()} | Volume: ${data.volume}% | Last seen: ${seen}`;
+  document.getElementById("volume-slider").value = data.volume;
+  document.getElementById("volume-value").textContent = `${data.volume}%`;
+}
+
+async function setControl(update) {
+  await fetch("/api/control", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(update),
+  });
+  await loadStatus();
+}
+
+document.getElementById("volume-slider").addEventListener("change", (e) => {
+  setControl({ volume: Number(e.target.value) });
+});
+
+loadStatus();
 loadEvents();
 setInterval(loadEvents, 10000);
