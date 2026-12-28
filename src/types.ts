@@ -15,3 +15,5 @@ export interface ControlState {
   mode: BearMode;
   volume: number;
 }
+
+export type BakubearCommand = ControlState & { sentAt: string };
