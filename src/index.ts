@@ -1,6 +1,6 @@
 import express from "express";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
-import type { BakubearEvent, BearMode, ControlState, FeedItem } from "./types.js";
+import type { BakubearCommand, BakubearEvent, BearMode, ControlState, FeedItem } from "./types.js";
 
 const eventsFile = "data/events.jsonl";
 const raw = existsSync(eventsFile) ? readFileSync(eventsFile, "utf-8") : "";
@@ -22,6 +22,10 @@ function summarize(events: BakubearEvent[]): { squeezes: number; messages: numbe
 
 function toEvent(item: FeedItem, id: number): BakubearEvent {
   return { id, type: "message", timestamp: item.created_at, text: item.value };
+}
+
+function makeCommand(state: ControlState): BakubearCommand {
+  return { ...state, sentAt: new Date().toISOString() };
 }
 
 async function fetchMessages(): Promise<FeedItem[]> {
